@@ -1,0 +1,131 @@
+﻿<Page
+    x:Class="SchedSim.DiskPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    NavigationCacheMode="Required">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="24,8,24,8" Padding="16,12">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBox x:ConnectionId='13' x:Name="RequestsBox" Header="Request queue (cylinder numbers)" Width="340"
+                             PlaceholderText="e.g. 98 183 37 122 14 124 65 67" />
+                    <NumberBox x:ConnectionId='14' x:Name="HeadBox" Header="Head starts at" Value="0" Minimum="0" Maximum="9999"
+                               Width="140" SpinButtonPlacementMode="Inline" SmallChange="1"
+                                                            />
+                    <NumberBox x:ConnectionId='15' x:Name="SizeBox" Header="Disk size (cylinders)" Value="200" Minimum="2" Maximum="10000"
+                               Width="170" SpinButtonPlacementMode="Inline" SmallChange="10"
+                                                            />
+                    <ComboBox x:ConnectionId='16' x:Name="AlgoBox" Header="Algorithm" Width="170" SelectedIndex="0"
+                                                             >
+                        <ComboBoxItem Content="FCFS" />
+                        <ComboBoxItem Content="SSTF" />
+                        <ComboBoxItem Content="SCAN (elevator)" />
+                        <ComboBoxItem Content="C-SCAN" />
+                        <ComboBoxItem Content="LOOK" />
+                        <ComboBoxItem Content="C-LOOK" />
+                    </ComboBox>
+                    <ComboBox x:ConnectionId='17' x:Name="DirBox" Header="Head moves first" Width="190" SelectedIndex="0"
+                                                             >
+                        <ComboBoxItem Content="Toward higher cylinders" />
+                        <ComboBoxItem Content="Toward lower cylinders" />
+                    </ComboBox>
+                    <CheckBox x:ConnectionId='18' x:Name="JumpCheck" Content="Count return jump" IsChecked="True"
+                              VerticalAlignment="Bottom"                    />
+                    <Button x:ConnectionId='19' Content="Randomize" VerticalAlignment="Bottom" Height="32"                      />
+                    <Button x:ConnectionId='20' Content="Run simulation" Style="{StaticResource AccentButtonStyle}"
+                            VerticalAlignment="Bottom" Height="32"                   />
+                    <Button x:ConnectionId='21' Content="Reset" VerticalAlignment="Bottom" Height="32"                     />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16" Margin="24,0,24,24">
+                <TextBlock Text="Disk Management" Style="{StaticResource TitleTextBlockStyle}" />
+
+                <InfoBar IsOpen="True" IsClosable="False" Severity="Informational"
+                         Title="Disk scheduling"
+                         Message="The disk arm must move to each requested cylinder, and moving costs time. A scheduling algorithm chooses the order of service to reduce the total head movement. Enter the request queue, the starting head position and the disk size, then compare FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK." />
+                <InfoBar x:ConnectionId='2' x:Name="ProblemBar" IsOpen="False" IsClosable="True" Severity="Warning" Title="Check your input" Message="" />
+
+                <StackPanel x:ConnectionId='3' x:Name="ResultCard" Spacing="16" Visibility="Collapsed">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="TOTAL HEAD MOVEMENT" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:ConnectionId='12' x:Name="TotalText" FontSize="28" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="AVERAGE SEEK PER REQUEST" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:ConnectionId='11' x:Name="AvgText" FontSize="28" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="REQUESTS SERVED" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:ConnectionId='10' x:Name="ServedText" FontSize="28" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="LONGEST SINGLE MOVE" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:ConnectionId='9' x:Name="MaxText" FontSize="28" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:ConnectionId='7' x:Name="ChartTitle" Text="Head movement" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Canvas x:ConnectionId='8' x:Name="PathCanvas" />
+                            </ScrollViewer>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Left to right is the cylinder number; each row down is one step in time. Filled dots are requests served; hollow dots are the disk edge; the dashed line is a return jump." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Seek sequence" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Border x:ConnectionId='6' x:Name="MovesHost" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Compare all algorithms (same queue, same head, same direction)" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Border x:ConnectionId='5' x:Name="CompareHost" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="What happened" Style="{StaticResource CardTitle}" />
+                            <TextBlock x:ConnectionId='4' x:Name="ExplainText" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
+

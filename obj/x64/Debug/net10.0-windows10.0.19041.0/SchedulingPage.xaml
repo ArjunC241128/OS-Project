@@ -1,0 +1,571 @@
+﻿<Page x:ConnectionId='1'
+    x:Class="SchedSim.SchedulingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SchedSim"
+    NavigationCacheMode="Disabled">
+
+    <Grid x:ConnectionId='2' x:Name="Root">
+        <Grid.Resources>
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+            <Style x:Key="CardTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <Style x:Key="MetricValue" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="26" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="ColHeader" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <Style x:Key="Hint" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ============ Top toolbar: always visible ============ -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="20,8,24,12" Padding="16,10">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <NumberBox x:ConnectionId='82' x:Name="CountBox" Header="Number of processes" Value="0" Width="200"
+                           Minimum="0" Maximum="12" SpinButtonPlacementMode="Inline"
+                           SmallChange="1"                                      />
+                <Button x:ConnectionId='83' Grid.Column="1" VerticalAlignment="Bottom" Height="32"                        >
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE8B1;" FontSize="14" />
+                        <TextBlock Text="Randomize" />
+                    </StackPanel>
+                </Button>
+                <Button x:ConnectionId='84' Grid.Column="3" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Bottom"
+                        Height="36" MinWidth="170"                  >
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE768;" FontSize="14" />
+                        <TextBlock Text="Run simulation" />
+                    </StackPanel>
+                </Button>
+                <Button x:ConnectionId='85' Grid.Column="4" VerticalAlignment="Bottom" Height="36" MinWidth="100"                    >
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE777;" FontSize="14" />
+                        <TextBlock Text="Reset" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="460" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ============ LEFT: configuration ============ -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12" Margin="20,8,12,20">
+
+                    <StackPanel Margin="4,0,0,4">
+                        <TextBlock Text="CPU Scheduling" Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock Text="CPU scheduling simulator"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+
+                    <!-- Algorithm -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="ALGORITHM" Style="{StaticResource CardTitle}" />
+                            <ComboBox x:ConnectionId='80' x:Name="AlgoBox" HorizontalAlignment="Stretch" SelectedIndex="3"
+                                                                                 >
+                                <ComboBoxItem Content="First Come, First Served (FCFS)" />
+                                <ComboBoxItem Content="Shortest Job First (SJF, non-preemptive)" />
+                                <ComboBoxItem Content="Shortest Remaining Time First (SRTF)" />
+                                <ComboBoxItem Content="Round Robin" />
+                                <ComboBoxItem Content="Priority" />
+                                <ComboBoxItem Content="Hybrid: Priority + Round Robin" />
+                            </ComboBox>
+                            <TextBlock x:ConnectionId='81' x:Name="AlgoNote" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Quantum slider (Round Robin and Hybrid) -->
+                    <Border x:ConnectionId='64' x:Name="QuantumCard" Style="{StaticResource Card}">
+                        <StackPanel Spacing="12">
+                            <Grid>
+                                <TextBlock Text="TIME QUANTUM" Style="{StaticResource CardTitle}" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock x:ConnectionId='79'                                                            
+                                           FontSize="40" FontWeight="SemiBold"
+                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="time units" VerticalAlignment="Bottom" Margin="0,0,0,10"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <Slider x:ConnectionId='78' x:Name="QuantumSlider" Minimum="1" Maximum="10"
+                                    Value="3" StepFrequency="1" TickFrequency="1" TickPlacement="Outside"
+                                    SnapsTo="StepValues"                              />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Move the quantum after a run and the results update live." />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Priority options -->
+                    <Border x:ConnectionId='65' x:Name="PriorityCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="PRIORITY MODE" Style="{StaticResource CardTitle}" />
+                            <ToggleSwitch x:ConnectionId='75' x:Name="PreemptiveSwitch" Header="Preemptive"
+                                          OnContent="Preemptive" OffContent="Non-preemptive" IsOn="True"
+                                                                  />
+                            <ToggleSwitch x:ConnectionId='76' x:Name="AgingSwitch" Header="Aging (prevents starvation)"
+                                          OnContent="Aging on" OffContent="Aging off" IsOn="False"
+                                                                  />
+                            <Slider x:ConnectionId='77' x:Name="AgingStepSlider" Header="Aging interval (waiting units per priority step)"
+                                    Minimum="1" Maximum="10" Value="4" StepFrequency="1" SnapsTo="StepValues"
+                                                                 />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Lower number = higher priority. Hybrid mode: the most urgent priority always runs first, and processes with the SAME priority take Round Robin turns using the quantum. With aging, a waiting process becomes more urgent over time, so it cannot be ignored forever." />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Processes -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="PROCESSES" Style="{StaticResource CardTitle}" />
+
+                            <Grid ColumnSpacing="8" Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Process" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="1" Text="Arrival" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="2" Text="Burst" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:ConnectionId='74' x:Name="PriorityHeader" Grid.Column="3" Text="Priority"
+                                           Style="{StaticResource ColHeader}" Visibility="Collapsed" />
+                            </Grid>
+
+                            <ItemsControl x:ConnectionId='66'                            >
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="6" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate                              >
+                                        <Grid x:ConnectionId='68' ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock x:ConnectionId='72'                       FontWeight="SemiBold" />
+                                                <TextBlock x:ConnectionId='73'                      FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </StackPanel>
+                                            <NumberBox x:ConnectionId='69' Grid.Column="1"                                      
+                                                       Minimum="0" Maximum="999" SmallChange="1"
+                                                       SpinButtonPlacementMode="Compact" />
+                                            <NumberBox x:ConnectionId='70' Grid.Column="2"                                    
+                                                       Minimum="1" Maximum="999" SmallChange="1"
+                                                       SpinButtonPlacementMode="Compact" />
+                                            <NumberBox x:ConnectionId='71' Grid.Column="3"                                       
+                                                       Minimum="0" Maximum="99" SmallChange="1"
+                                                       SpinButtonPlacementMode="Compact"
+                                                                                                             />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ============ RIGHT: results ============ -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="16" Margin="12,8,24,24">
+
+                    <StackPanel Margin="4,0,0,0">
+                        <TextBlock Text="Simulation" Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock x:ConnectionId='63' x:Name="StatusText" Text="Set up your processes, then press Run."
+                                   TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+
+                    <!-- Metric cards -->
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="AVG WAITING" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:ConnectionId='62' x:Name="AvgWaitText" Text="-" Style="{StaticResource MetricValue}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="AVG TURNAROUND" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:ConnectionId='61' x:Name="AvgTatText" Text="-" Style="{StaticResource MetricValue}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="AVG RESPONSE" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:ConnectionId='60' x:Name="AvgRespText" Text="-" Style="{StaticResource MetricValue}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Style="{StaticResource Card}" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="CPU UTILIZATION" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:ConnectionId='59' x:Name="CpuUtilText" Text="-" Style="{StaticResource MetricValue}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="4" Style="{StaticResource Card}" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="CONTEXT SWITCHES" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:ConnectionId='57' x:Name="SwitchText" Text="-" Style="{StaticResource MetricValue}" />
+                                <TextBlock x:ConnectionId='58' x:Name="SwitchSubText" Text="" Style="{StaticResource Hint}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Insight: starvation / fairness -->
+                    <InfoBar x:ConnectionId='3' x:Name="InsightBar" IsOpen="False" IsClosable="False" Severity="Informational"
+                             Title="" Message="" />
+
+                    <!-- Gantt chart -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="GANTT CHART" Style="{StaticResource CardTitle}"
+                                           VerticalAlignment="Center" />
+                                <ToggleSwitch x:ConnectionId='53' x:Name="AnimateSwitch" Grid.Column="1" IsOn="True"
+                                              OnContent="Animate" OffContent="Animate" MinWidth="0" />
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Speed" VerticalAlignment="Center" Style="{StaticResource ColHeader}" />
+                                    <Slider x:ConnectionId='56' x:Name="SpeedSlider" Width="90" Minimum="100" Maximum="940" Value="850" />
+                                </StackPanel>
+                                <Button x:ConnectionId='54' Grid.Column="3"                     >
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                                        <TextBlock Text="Replay" />
+                                    </StackPanel>
+                                </Button>
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE71E;" FontSize="14" />
+                                    <Slider x:ConnectionId='55' x:Name="ZoomSlider" Width="100" Minimum="20" Maximum="80" Value="44"
+                                                                                   />
+                                </StackPanel>
+                            </Grid>
+
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled"
+                                          VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel Spacing="4" Padding="0,0,0,12">
+                                    <Canvas x:ConnectionId='51' x:Name="GanttCanvas" Height="58" HorizontalAlignment="Left" />
+                                    <Canvas x:ConnectionId='52' x:Name="AxisCanvas" Height="22" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <StackPanel x:ConnectionId='50' x:Name="LegendPanel" Orientation="Horizontal" Spacing="14" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Resource usage (Task Manager view) -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="RESOURCE USAGE PER PROCESS (TASK MANAGER VIEW)"
+                                           Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                                <Button x:ConnectionId='47' Grid.Column="1"                        >
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE8B1;" FontSize="13" />
+                                        <TextBlock Text="New resource profile" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:ConnectionId='48' Grid.Column="2"                        >
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE768;" FontSize="13" />
+                                        <TextBlock x:ConnectionId='49' x:Name="PlayText" Text="Play" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:ConnectionId='45' x:Name="TimeText" Text="t = 0" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Slider x:ConnectionId='46' x:Name="TimeSlider" Grid.Column="1" Minimum="0" Maximum="1" Value="0"
+                                        StepFrequency="1" SnapsTo="StepValues"
+                                                                               />
+                            </Grid>
+
+                            <TextBlock x:ConnectionId='30' x:Name="SystemText" TextWrapping="Wrap" FontSize="13" />
+
+                            <Grid ColumnSpacing="8" Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="1.2*" />
+                                    <ColumnDefinition Width="0.9*" />
+                                    <ColumnDefinition Width="1.4*" />
+                                    <ColumnDefinition Width="1.8*" />
+                                    <ColumnDefinition Width="1.4*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Process" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="1" Text="State" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="2" Text="CPU now" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="3" Text="CPU share so far" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="4" Text="Memory" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="5" Text="Disk" Style="{StaticResource ColHeader}" />
+                            </Grid>
+                            <ItemsControl x:ConnectionId='31'                                    >
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate                               >
+                                        <Grid x:ConnectionId='33' ColumnSpacing="8" Padding="0,8"
+                                              BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                              BorderThickness="0,0,0,1">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*" />
+                                                <ColumnDefinition Width="1.2*" />
+                                                <ColumnDefinition Width="0.9*" />
+                                                <ColumnDefinition Width="1.4*" />
+                                                <ColumnDefinition Width="1.8*" />
+                                                <ColumnDefinition Width="1.4*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Ellipse x:ConnectionId='43' Width="10" Height="10"                      
+                                                         VerticalAlignment="Center" />
+                                                <TextBlock x:ConnectionId='44'                       FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                                            </StackPanel>
+                                            <Border x:ConnectionId='34' Grid.Column="1"                                  CornerRadius="10"
+                                                    Padding="10,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <TextBlock x:ConnectionId='42'                           FontSize="12" Foreground="White" />
+                                            </Border>
+                                            <TextBlock x:ConnectionId='35' Grid.Column="2"                            />
+                                            <StackPanel Grid.Column="3" Spacing="4">
+                                                <TextBlock x:ConnectionId='40'                              />
+                                                <ProgressBar x:ConnectionId='41' Minimum="0" Maximum="100"                                />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4" Spacing="4">
+                                                <TextBlock x:ConnectionId='38'                         />
+                                                <ProgressBar x:ConnectionId='39' Minimum="0" Maximum="100"                           />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="5" Spacing="4">
+                                                <TextBlock x:ConnectionId='36'                          />
+                                                <ProgressBar x:ConnectionId='37' Minimum="0" Maximum="100"                            />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Drag the time slider or press Play. States: New (not arrived yet), Ready (waiting in the queue, memory loaded), Running (on the CPU), Terminated (memory freed). CPU comes from the schedule itself. Memory (share of your real RAM) and disk activity are simulated: each process gets a random footprint, and uses its disk percentage only while Running." />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Why each decision -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="WHY THE CPU CHOSE EACH PROCESS" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer MaxHeight="230" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:ConnectionId='27'                           >
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate                      >
+                                            <TextBlock x:ConnectionId='29'                 TextWrapping="Wrap" FontSize="13" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+
+                    <!-- Compare algorithms -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="COMPARE ALGORITHMS: SAME INPUT, SAME SETTINGS" Style="{StaticResource CardTitle}" />
+                            <Grid ColumnSpacing="8" Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2.4*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Algorithm" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="1" Text="Avg wait" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="2" Text="Avg TAT" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="3" Text="Avg resp." Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="4" Text="Switches" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="5" Text="CPU use" Style="{StaticResource ColHeader}" />
+                            </Grid>
+                            <ItemsControl x:ConnectionId='17'                                   >
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate                              >
+                                        <Grid x:ConnectionId='20' ColumnSpacing="8" Padding="0,8"
+                                              BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                              BorderThickness="0,0,0,1">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2.4*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:ConnectionId='21'                      FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock x:ConnectionId='22' Grid.Column="1"                         />
+                                            <TextBlock x:ConnectionId='23' Grid.Column="2"                        />
+                                            <TextBlock x:ConnectionId='24' Grid.Column="3"                         />
+                                            <TextBlock x:ConnectionId='25' Grid.Column="4"                          />
+                                            <TextBlock x:ConnectionId='26' Grid.Column="5"                      />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:ConnectionId='18' x:Name="VerdictText" Style="{StaticResource Hint}" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Results table -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="8">
+                            <Grid>
+                                <TextBlock Text="PER-PROCESS RESULTS" Style="{StaticResource CardTitle}"
+                                           VerticalAlignment="Center" />
+                                <Button x:ConnectionId='16' HorizontalAlignment="Right"                      >
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE8C8;" FontSize="13" />
+                                        <TextBlock Text="Copy as CSV" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <Grid ColumnSpacing="8" Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2.4*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Process" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="1" Text="Arrival" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="2" Text="Burst" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="3" Text="Priority" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="4" Text="Done at" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="5" Text="Turnaround" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="6" Text="Waiting" Style="{StaticResource ColHeader}" />
+                                <TextBlock Grid.Column="7" Text="Response" Style="{StaticResource ColHeader}" />
+                            </Grid>
+                            <ItemsControl x:ConnectionId='4'                                  >
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate                             >
+                                        <Grid x:ConnectionId='6' ColumnSpacing="8" Padding="0,8"
+                                              BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                              BorderThickness="0,0,0,1">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2.4*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Ellipse x:ConnectionId='14' Width="10" Height="10"                      
+                                                         VerticalAlignment="Center" />
+                                                <TextBlock x:ConnectionId='15'                       FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" MaxWidth="170" />
+                                            </StackPanel>
+                                            <TextBlock x:ConnectionId='7' Grid.Column="1"                         />
+                                            <TextBlock x:ConnectionId='8' Grid.Column="2"                       />
+                                            <TextBlock x:ConnectionId='9' Grid.Column="3"                              />
+                                            <TextBlock x:ConnectionId='10' Grid.Column="4"                            />
+                                            <TextBlock x:ConnectionId='11' Grid.Column="5"                            />
+                                            <TextBlock x:ConnectionId='12' Grid.Column="6"                         />
+                                            <TextBlock x:ConnectionId='13' Grid.Column="7"                          />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Waiting = turnaround - burst.  Response = first CPU time - arrival.  A warning sign marks a long wait (starvation risk)." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>
+

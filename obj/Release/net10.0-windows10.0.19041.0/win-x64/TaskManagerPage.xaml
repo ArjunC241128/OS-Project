@@ -1,0 +1,255 @@
+﻿<Page x:ConnectionId='1'
+    x:Class="SchedSim.TaskManagerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SchedSim"
+    NavigationCacheMode="Required">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="24,8,24,8" Padding="16,12">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <RadioButtons x:ConnectionId='52' x:Name="SectionBox" MaxColumns="2" SelectedIndex="0"
+                                                                     VerticalAlignment="Bottom">
+                        <RadioButton Content="Processes" />
+                        <RadioButton Content="Performance" />
+                    </RadioButtons>
+                    <TextBox x:ConnectionId='53' x:Name="SearchBox" Header="Search" Width="240" PlaceholderText="Name or process ID"
+                                                          />
+                    <ComboBox x:ConnectionId='54' x:Name="TypeBox" Header="Show" Width="210" SelectedIndex="0"
+                                                             >
+                        <ComboBoxItem Content="All processes" />
+                        <ComboBoxItem Content="Apps" />
+                        <ComboBoxItem Content="Background processes" />
+                        <ComboBoxItem Content="Windows processes" />
+                    </ComboBox>
+                    <CheckBox x:ConnectionId='55' x:Name="GroupCheck" Content="Group by name" IsChecked="True"
+                              VerticalAlignment="Bottom"                     />
+                    <ToggleButton x:ConnectionId='56' x:Name="PauseToggle" Content="Pause updates" VerticalAlignment="Bottom" Height="32"
+                                                      />
+                    <Button x:ConnectionId='57' x:Name="EndTaskButton" Content="End task" VerticalAlignment="Bottom" Height="32"
+                            IsEnabled="False"                       />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Row="1">
+
+            <!-- ===== Processes ===== -->
+            <Grid x:ConnectionId='2' x:Name="ProcSection" Margin="24,0,24,16" RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}" Padding="14,10">
+                        <StackPanel Spacing="0">
+                            <TextBlock Text="CPU" Style="{StaticResource ColHeader}" />
+                            <TextBlock x:ConnectionId='51' x:Name="CpuCard" FontSize="26" FontWeight="SemiBold" Text="-" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14,10">
+                        <StackPanel Spacing="0">
+                            <TextBlock Text="MEMORY" Style="{StaticResource ColHeader}" />
+                            <TextBlock x:ConnectionId='50' x:Name="MemCard" FontSize="26" FontWeight="SemiBold" Text="-" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="14,10">
+                        <StackPanel Spacing="0">
+                            <TextBlock Text="DISK" Style="{StaticResource ColHeader}" />
+                            <TextBlock x:ConnectionId='49' x:Name="DiskCard" FontSize="26" FontWeight="SemiBold" Text="-" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="3" Style="{StaticResource Card}" Padding="14,10">
+                        <StackPanel Spacing="0">
+                            <TextBlock Text="NETWORK" Style="{StaticResource ColHeader}" />
+                            <TextBlock x:ConnectionId='48' x:Name="NetCard" FontSize="26" FontWeight="SemiBold" Text="-" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <InfoBar x:ConnectionId='22' x:Name="MessageBar" Grid.Row="1" IsOpen="False" IsClosable="True" Severity="Informational"
+                         Title="" Message="" />
+
+                <!-- column headers -->
+                <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0" CornerRadius="8,8,0,0">
+                    <Grid Padding="12,4" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="170" />
+                            <ColumnDefinition Width="80" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="80" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:ConnectionId='36' Tag="name"                    Padding="0,4" Background="Transparent" BorderThickness="0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                            <TextBlock x:ConnectionId='47' x:Name="HdrName" Text="Name" FontWeight="SemiBold" />
+                        </Button>
+                        <Button x:ConnectionId='37' Grid.Column="1" Tag="pid"                    Padding="0,4" Background="Transparent" BorderThickness="0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                            <TextBlock x:ConnectionId='46' x:Name="HdrPid" Text="Process ID" FontWeight="SemiBold" />
+                        </Button>
+                        <TextBlock Grid.Column="2" Text="Type" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button x:ConnectionId='38' Grid.Column="3" Tag="cpu"                    Padding="0,4" Background="Transparent" BorderThickness="0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Right">
+                            <TextBlock x:ConnectionId='45' x:Name="HdrCpu" Text="CPU" FontWeight="SemiBold" />
+                        </Button>
+                        <Button x:ConnectionId='39' Grid.Column="4" Tag="mem"                    Padding="0,4" Background="Transparent" BorderThickness="0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Right">
+                            <TextBlock x:ConnectionId='44' x:Name="HdrMem" Text="Memory" FontWeight="SemiBold" />
+                        </Button>
+                        <Button x:ConnectionId='40' Grid.Column="5" Tag="disk"                    Padding="0,4" Background="Transparent" BorderThickness="0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Right">
+                            <TextBlock x:ConnectionId='43' x:Name="HdrDisk" Text="Disk" FontWeight="SemiBold" />
+                        </Button>
+                        <Button x:ConnectionId='41' Grid.Column="6" Tag="threads"                    Padding="0,4" Background="Transparent" BorderThickness="0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Right">
+                            <TextBlock x:ConnectionId='42' x:Name="HdrThreads" Text="Threads" FontWeight="SemiBold" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0" CornerRadius="0,0,8,8" Margin="0,-12,0,0">
+                    <ListView x:ConnectionId='23' x:Name="ProcList"                             SelectionMode="Single"
+                                                                          >
+                        <ListView.ItemTemplate>
+                            <DataTemplate                           >
+                                <Grid x:ConnectionId='25' ColumnSpacing="8" Height="34">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="170" />
+                                        <ColumnDefinition Width="80" />
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="100" />
+                                        <ColumnDefinition Width="80" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:ConnectionId='26'                                   VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                    <TextBlock x:ConnectionId='27' Grid.Column="1"                                      VerticalAlignment="Center" />
+                                    <TextBlock x:ConnectionId='28' Grid.Column="2"                                       VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <Border x:ConnectionId='29' Grid.Column="3"                                             Padding="6,0">
+                                        <TextBlock x:ConnectionId='35'                                      HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Border>
+                                    <Border x:ConnectionId='30' Grid.Column="4"                                             Padding="6,0">
+                                        <TextBlock x:ConnectionId='34'                                      HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Border>
+                                    <Border x:ConnectionId='31' Grid.Column="5"                                              Padding="6,0">
+                                        <TextBlock x:ConnectionId='33'                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock x:ConnectionId='32' Grid.Column="6"                                          HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Border>
+            </Grid>
+
+            <!-- ===== Performance ===== -->
+            <ScrollViewer x:ConnectionId='3' x:Name="PerfSection" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <Grid Margin="24,0,24,24" ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Spacing="8">
+                        <Button x:ConnectionId='10' x:Name="TileCpu" Tag="cpu"                    HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" Padding="10" Background="#FFFFFFFF" BorderBrush="#FFD6D2C8">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="104" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Canvas x:ConnectionId='20' x:Name="CpuSpark" Width="104" Height="46" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="CPU" FontWeight="SemiBold" />
+                                    <TextBlock x:ConnectionId='21' x:Name="CpuTile" Text="-" Style="{StaticResource Hint}" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button x:ConnectionId='11' x:Name="TileMem" Tag="mem"                    HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" Padding="10" Background="#FFFFFFFF" BorderBrush="#FFD6D2C8">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="104" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Canvas x:ConnectionId='18' x:Name="MemSpark" Width="104" Height="46" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Memory" FontWeight="SemiBold" />
+                                    <TextBlock x:ConnectionId='19' x:Name="MemTile" Text="-" Style="{StaticResource Hint}" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button x:ConnectionId='12' x:Name="TileDisk" Tag="disk"                    HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" Padding="10" Background="#FFFFFFFF" BorderBrush="#FFD6D2C8">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="104" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Canvas x:ConnectionId='16' x:Name="DiskSpark" Width="104" Height="46" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Disk" FontWeight="SemiBold" />
+                                    <TextBlock x:ConnectionId='17' x:Name="DiskTile" Text="-" Style="{StaticResource Hint}" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button x:ConnectionId='13' x:Name="TileNet" Tag="net"                    HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" Padding="10" Background="#FFFFFFFF" BorderBrush="#FFD6D2C8">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="104" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Canvas x:ConnectionId='14' x:Name="NetSpark" Width="104" Height="46" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Network" FontWeight="SemiBold" />
+                                    <TextBlock x:ConnectionId='15' x:Name="NetTile" Text="-" Style="{StaticResource Hint}" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <StackPanel Spacing="12">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock x:ConnectionId='8' x:Name="PerfTitle" FontSize="22" FontWeight="SemiBold" />
+                                    <TextBlock x:ConnectionId='9' x:Name="PerfSubtitle" Style="{StaticResource Hint}" />
+                                </StackPanel>
+                                <TextBlock x:ConnectionId='7' x:Name="PerfValue" HorizontalAlignment="Right" FontSize="22" FontWeight="SemiBold" />
+                            </Grid>
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Canvas x:ConnectionId='6' x:Name="PerfCanvas" Width="760" Height="260" />
+                            </ScrollViewer>
+                            <TextBlock x:ConnectionId='4' x:Name="PerfAxisNote" Style="{StaticResource Hint}" />
+                            <Border x:ConnectionId='5' x:Name="DetailsHost" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>
+

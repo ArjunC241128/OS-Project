@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Scheduler Lab",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/bin/x64/Debug/net10.0-windows10.0.19041.0/SchedSim.exe",
+      "cwd": "${workspaceFolder}/bin/x64/Debug/net10.0-windows10.0.19041.0",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    }
+  ]
+}

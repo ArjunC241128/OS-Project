@@ -1,0 +1,301 @@
+<Page
+    x:Class="SchedSim.MemoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    NavigationCacheMode="Required">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Section switcher -->
+        <StackPanel Grid.Row="0" Margin="24,8,24,4" Spacing="6">
+            <TextBlock Text="Memory Management" Style="{StaticResource TitleTextBlockStyle}" />
+            <RadioButtons x:Name="SectionBox" MaxColumns="3" SelectedIndex="0"
+                          SelectionChanged="Section_Changed">
+                <RadioButton Content="Page replacement" />
+                <RadioButton Content="Contiguous allocation (First / Best / Worst Fit)" />
+                <RadioButton Content="Address translation" />
+            </RadioButtons>
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <!-- ===== Page replacement section ===== -->
+            <Grid x:Name="ReplacementSection">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+        <!-- Toolbar: everything needed to run is visible without scrolling -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="24,8,24,8" Padding="16,12">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBox x:Name="RefBox" Header="Page reference string" Width="380"
+                             PlaceholderText="e.g. 7 0 1 2 0 3 0 4 2 3 0 3" />
+                    <NumberBox x:Name="FramesBox" Header="Memory frames" Value="0" Minimum="0" Maximum="8"
+                               Width="150" SpinButtonPlacementMode="Inline" SmallChange="1"
+                               ValueChanged="Param_Changed" />
+                    <ComboBox x:Name="AlgoBox" Header="Algorithm" Width="210" SelectedIndex="0"
+                              SelectionChanged="Algo_Changed">
+                        <ComboBoxItem Content="FIFO" />
+                        <ComboBoxItem Content="LRU" />
+                        <ComboBoxItem Content="Optimal" />
+                        <ComboBoxItem Content="Clock (second chance)" />
+                    </ComboBox>
+                    <DropDownButton VerticalAlignment="Bottom" Height="32">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE8FD;" FontSize="14" />
+                            <TextBlock Text="Examples" />
+                        </StackPanel>
+                        <DropDownButton.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="Textbook string (3 frames)" Click="Example1_Click" />
+                                <MenuFlyoutItem Text="Belady's anomaly string (FIFO)" Click="Example2_Click" />
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                    <Button Content="Randomize" VerticalAlignment="Bottom" Height="32" Click="Random_Click" />
+                    <Button Content="Run simulation" Style="{StaticResource AccentButtonStyle}"
+                            VerticalAlignment="Bottom" Height="32" Click="Run_Click" />
+                    <Button Content="Reset" VerticalAlignment="Bottom" Height="32" Click="Reset_Click" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16" Margin="24,0,24,24">
+
+                <InfoBar IsOpen="True" IsClosable="False" Severity="Informational"
+                         Title="Page replacement"
+                         Message="When memory is full and a page that is not in a frame is needed (a page fault), the OS must evict one page. Enter a reference string and the number of frames, then compare how FIFO, LRU, Optimal and Clock choose the victim." />
+                <InfoBar x:Name="ProblemBar" IsOpen="False" IsClosable="True" Severity="Warning" Title="Check your input" Message="" />
+
+                <StackPanel x:Name="ResultCard" Spacing="16" Visibility="Collapsed">
+
+                    <!-- metric cards -->
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="PAGE FAULTS" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:Name="FaultsText" FontSize="30" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="PAGE HITS" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:Name="HitsText" FontSize="30" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="HIT RATIO" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:Name="HitRatioText" FontSize="30" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="FRAMES IN USE AT END" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:Name="FrameUseText" FontSize="30" FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="TraceTitle" Text="Step-by-step trace" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Border x:Name="TraceHost" Padding="0,0,0,8" />
+                            </ScrollViewer>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Red = page fault, green = hit, blue = the page that was just loaded into a frame." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Compare all algorithms (same string, same frames)" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Border x:Name="CompareHost" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="SweepTitle" Text="Frames vs page faults" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Border x:Name="SweepHost" />
+                            </ScrollViewer>
+                            <TextBlock x:Name="SweepNote" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="What happened" Style="{StaticResource CardTitle}" />
+                            <TextBlock x:Name="ExplainText" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+            </Grid>
+
+        <!-- ===== Contiguous allocation section ===== -->
+        <Grid x:Name="AllocSection" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="24,8,24,8" Padding="16,12">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBox x:Name="BlocksBox" Header="Free memory blocks (sizes in KB)" Width="320"
+                                 PlaceholderText="e.g. 100 500 200 300 600" />
+                        <TextBox x:Name="RequestsBox" Header="Process requests (sizes in KB)" Width="300"
+                                 PlaceholderText="e.g. 212 417 112 426" />
+                        <ComboBox x:Name="AllocAlgoBox" Header="Algorithm" Width="150" SelectedIndex="0"
+                                  SelectionChanged="AllocAlgo_Changed">
+                            <ComboBoxItem Content="First Fit" />
+                            <ComboBoxItem Content="Best Fit" />
+                            <ComboBoxItem Content="Worst Fit" />
+                        </ComboBox>
+                        <Button Content="Randomize" VerticalAlignment="Bottom" Height="32" Click="AllocRandom_Click" />
+                        <Button Content="Allocate" Style="{StaticResource AccentButtonStyle}"
+                                VerticalAlignment="Bottom" Height="32" Click="AllocRun_Click" />
+                        <Button Content="Reset" VerticalAlignment="Bottom" Height="32" Click="AllocReset_Click" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="16" Margin="24,0,24,24">
+                    <InfoBar IsOpen="True" IsClosable="False" Severity="Informational"
+                             Title="Contiguous memory allocation"
+                             Message="Each process needs one unbroken stretch of memory. First Fit takes the first hole that is big enough, Best Fit the smallest hole that is big enough, Worst Fit the largest hole. Enter the free blocks and the requests in arrival order; processes are numbered P1, P2, ... in that order." />
+                    <InfoBar x:Name="AllocProblemBar" IsOpen="False" IsClosable="True" Severity="Warning" Title="Check your input" Message="" />
+
+                    <StackPanel x:Name="AllocResultCard" Spacing="16" Visibility="Collapsed">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="PROCESSES PLACED" Style="{StaticResource ColHeader}" />
+                                    <TextBlock x:Name="PlacedText" FontSize="28" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource Card}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="MEMORY IN USE" Style="{StaticResource ColHeader}" />
+                                    <TextBlock x:Name="UsedText" FontSize="28" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource Card}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="FREE MEMORY" Style="{StaticResource ColHeader}" />
+                                    <TextBlock x:Name="FreeText" FontSize="28" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="3" Style="{StaticResource Card}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="LARGEST FREE HOLE" Style="{StaticResource ColHeader}" />
+                                    <TextBlock x:Name="LargestText" FontSize="28" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="10">
+                                <TextBlock x:Name="MapTitle" Text="Memory map" Style="{StaticResource CardTitle}" />
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <Border x:Name="MapHost" Padding="0,0,0,8" />
+                                </ScrollViewer>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Each outlined box is one original block, drawn to scale. Colored parts hold a process; the grey part is the free hole that is left." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Placement log" Style="{StaticResource CardTitle}" />
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <Border x:Name="LogHost" />
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Compare First, Best and Worst Fit (same blocks, same requests)" Style="{StaticResource CardTitle}" />
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <Border x:Name="AllocCompareHost" />
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="What happened" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:Name="AllocExplainText" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ===== Address translation section ===== -->
+        <ScrollViewer x:Name="AddressSection" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16" Margin="24,8,24,24">
+                <!-- Address translation -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Address translation with a page table" Style="{StaticResource CardTitle}" />
+                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap"
+                                   Text="Set the page size and the number of pages, then enter the frame each page is loaded in (-1 means not in memory). Type a logical address to see how the OS turns it into a physical address." />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <ComboBox x:Name="PageSizeBox" Header="Page size (bytes)" Width="170" SelectedIndex="2"
+                                      SelectionChanged="Translate_Param_Changed">
+                                <ComboBoxItem Content="256" />
+                                <ComboBoxItem Content="512" />
+                                <ComboBoxItem Content="1024" />
+                                <ComboBoxItem Content="2048" />
+                                <ComboBoxItem Content="4096" />
+                            </ComboBox>
+                            <NumberBox x:Name="PageCountBox" Header="Pages in process" Value="0" Minimum="0" Maximum="8"
+                                       Width="170" SpinButtonPlacementMode="Inline" SmallChange="1"
+                                       ValueChanged="PageCount_ValueChanged" />
+                        </StackPanel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <Border x:Name="PageTableHost" />
+                        </ScrollViewer>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <NumberBox x:Name="LogicalBox" Header="Logical address" Value="0" Minimum="0" Maximum="1000000"
+                                       Width="200" SpinButtonPlacementMode="Hidden" />
+                            <Button Content="Translate" Style="{StaticResource AccentButtonStyle}"
+                                    VerticalAlignment="Bottom" Height="32" Click="Translate_Click" />
+                        </StackPanel>
+                        <InfoBar x:Name="TranslateBar" IsOpen="False" IsClosable="False" Severity="Informational"
+                                 Title="" Message="" />
+                        <TextBlock x:Name="TranslateDetail" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

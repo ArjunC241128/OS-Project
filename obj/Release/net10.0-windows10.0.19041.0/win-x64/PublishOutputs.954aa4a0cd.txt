@@ -1,0 +1,2 @@
+D:\OSLab\OSProject\Publish\OSProject.pdb
+D:\OSLab\OSProject\Publish\OSProject.exe

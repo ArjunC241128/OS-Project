@@ -1,0 +1,129 @@
+<Page
+    x:Class="SchedSim.FileSystemPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    NavigationCacheMode="Required">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="24,8,24,8" Padding="16,12">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <NumberBox x:Name="DiskBox" Header="Disk size (blocks)" Value="32" Minimum="8" Maximum="100"
+                               Width="160" SpinButtonPlacementMode="Inline" SmallChange="4"
+                               ValueChanged="Param_Changed" />
+                    <ComboBox x:Name="MethodBox" Header="Allocation method" Width="170" SelectedIndex="0"
+                              SelectionChanged="Method_Changed">
+                        <ComboBoxItem Content="Contiguous" />
+                        <ComboBoxItem Content="Linked" />
+                        <ComboBoxItem Content="Indexed" />
+                    </ComboBox>
+                    <TextBox x:Name="FilesBox" Header="1. Create files (name size)" Width="280"
+                             PlaceholderText="e.g. A 5, B 3, C 4, D 2" />
+                    <TextBox x:Name="DeleteBox" Header="2. Delete files (names)" Width="170"
+                             PlaceholderText="e.g. B" />
+                    <TextBox x:Name="LaterBox" Header="3. Then create (name size)" Width="200"
+                             PlaceholderText="e.g. E 4" />
+                    <Button Content="Randomize" VerticalAlignment="Bottom" Height="32" Click="Random_Click" />
+                    <Button Content="Run simulation" Style="{StaticResource AccentButtonStyle}"
+                            VerticalAlignment="Bottom" Height="32" Click="Run_Click" />
+                    <Button Content="Reset" VerticalAlignment="Bottom" Height="32" Click="Reset_Click" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16" Margin="24,0,24,24">
+                <TextBlock Text="File System" Style="{StaticResource TitleTextBlockStyle}" />
+
+                <InfoBar IsOpen="True" IsClosable="False" Severity="Informational"
+                         Title="File allocation methods"
+                         Message="A disk is a row of numbered blocks. The file system decides which blocks belong to which file. Create some files, delete some, then create another, and watch how contiguous, linked and indexed allocation use the space and how many disk reads it takes to reach the end of a file." />
+                <InfoBar x:Name="ProblemBar" IsOpen="False" IsClosable="True" Severity="Warning" Title="Check your input" Message="" />
+
+                <StackPanel x:Name="ResultCard" Spacing="16" Visibility="Collapsed">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="FILES ON DISK" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:Name="FilesText" FontSize="28" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="DISK IN USE" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:Name="UsedText" FontSize="28" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="LARGEST FREE RUN" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:Name="RunText" FontSize="28" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Style="{StaticResource Card}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="FAILED REQUESTS" Style="{StaticResource ColHeader}" />
+                                <TextBlock x:Name="FailedText" FontSize="28" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="MapTitle" Text="Disk map" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Border x:Name="MapHost" Padding="0,0,0,8" />
+                            </ScrollViewer>
+                            <TextBlock x:Name="MapHint" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="What happened, step by step" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Border x:Name="LogHost" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Files on the disk at the end" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Border x:Name="FilesHost" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Compare the three methods (same disk, same operations)" Style="{StaticResource CardTitle}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Border x:Name="CompareHost" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="What to notice" Style="{StaticResource CardTitle}" />
+                            <TextBlock x:Name="ExplainText" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
